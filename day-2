@@ -1,0 +1,157 @@
+A version constraint =============
+                      It tells Terraform which versions of Terraform or a provider are allowed to be used.
+                      Operator	Description
+                      =, -----------> no operator	Allows only one exact version number. Cannot be combined with other conditions.
+                      !=	------------>Excludes an exact version number.
+                      >, ==
+                      >=, ==
+                      <, ==
+                      <=	==
+                              ==========Compares to a specified version. Terraform allows versions that resolve to true. The > and >= operators request newer versions. The < and <= operators request older versions.
+                      ~>	Allows only the right-most version component to increment. Examples:
+                      ~> 1.0.4: Allows Terraform to install 1.0.5 and 1.0.10 but not 1.1.0.
+                      ~> 1.1: Allows Terraform to install 1.2 and 1.10 but not 2.0.
+========================================================================================================================================================================================
+
+Multiple providers means using more than one provider configuration in the same Terraform project.
+                       - You can configure the same provider multiple times using an alias.
+                        provider "aws" {
+                          region = "ap-south-1"
+                        
+                          assume_role {
+                            role_arn = "arn:aws:iam::111111111111:role/TerraformRole"
+                          }
+                        }
+                        
+                        provider "aws" {
+                          alias  = "prod"
+                          region = "ap-south-1"
+                        
+                          assume_role {
+                            role_arn = "arn:aws:iam::222222222222:role/TerraformRole"
+                          }
+                        }
+                        Common use cases:
+
+                                        Multiple AWS regions
+                                        Multiple AWS accounts
+                                        Development and production accounts
+                                        Cross-account infrastructure
+                                        Different configurations of the same provider
+========================================================================================================================================================================================
+3. terrafile.tf is a absolute
+                                          
+                              - Mutable infrastructure means modifying existing infrastructure in place.
+                                Immutable infrastructure means replacing existing infrastructure with a new resource instead of modifying it. 
+                                In Terraform, whether a resource is updated or replaced depends on the resource and the specific attribute being changed.
+                                Terraform shows this in the plan using symbols such as ~ for updates and -/+ for replacement.
+
+
+Example ------
+
+                                                              ### 🟢 Mutable — VPC Tags
+                                                              
+                                                              You have: vpc resource, want change tag. that is possible . this is  mutable
+                                                              
+                                                              ```hcl
+                                                              resource "aws_vpc" "main" {
+                                                                cidr_block = "10.0.0.0/16"
+                                                              
+                                                                tags = {
+                                                                  Name = "Dev-VPC"
+                                                                }
+                                                              }
+                                                              ```
+                                                              
+                                                              Change the tag:
+                                                              
+                                                              ```text
+                                                              Dev-VPC → Prod-VPC
+                                                              ```
+                                                              
+                                                              The **same VPC** stays.
+                                                              
+                                                              ```text
+                                                              vpc-123
+                                                                 ↓
+                                                              change tag
+                                                                 ↓
+                                                              vpc-123
+                                                              ```
+                                                              
+                                                              ➡️ **Mutable = change the existing VPC**
+                                                              
+                                                              ---
+                                                              
+                                                              ### 🔴 Immutable — VPC CIDR
+                                                              
+                                                               You have: vpc resource, want change cidr of existing vpc. here terrafrom is plays intelligenlty.
+                                                                         what it does it destroys old vpc . creates new vpc with new cidr. so this is  immutable
+                                                              
+                                                              ```text
+                                                              10.0.0.0/16
+                                                              ```
+                                                              
+                                                              and want:
+                                                              
+                                                              ```text
+                                                              192.168.0.0/16
+                                                              ```
+                                                              
+                                                              The primary CIDR of a VPC cannot simply be changed in place. You would need a **new VPC** for that primary CIDR.
+                                                              
+                                                              ```text
+                                                              vpc-123
+                                                              10.0.0.0/16
+                                                                  ↓
+                                                                 replace
+                                                                  ↓
+                                                              vpc-456
+                                                              192.168.0.0/16
+                                                              ```
+                                                              
+                                                              ➡️ **Immutable = replace the old VPC with a new VPC**
+                                                              
+                                                              ### 🧠 Remember forever
+                                                              
+                                                              ```text
+                                                              VPC TAG
+                                                                 ↓
+                                                              Same VPC
+                                                                 ↓
+                                                              MUTABLE 🟢
+                                                              
+                                                              VPC CIDR
+                                                                 ↓
+                                                              New VPC
+                                                                 ↓
+                                                              IMMUTABLE 🔴
+                                                              ```
+                                                              
+                                                              **Simple rule:**
+                                                              
+                                                              > 🟢 Mutable = **change the same thing**
+                                                              > 🔴 Immutable = **create a new thing**
+=================================================================================================================================================
+Meta Arguments --  They control how Terraform creates and manages resources. can be used anywhere in all resoure blocks
+                                                                  count
+                                                                  for_each
+                                                                  depends_on
+                                                                  provider
+                                                                  lifecycle
+(1) Use "count"  when you want multiple similar resources. ex- multple ec2, vpc, s3 etc.. 
+ex- want to create 3 ec2 instaces at at time 
+                                                                 
+          resource "aws_instance" "web" {
+                      count         = 3
+                      ami           = "ami-123456"    # here etarraform creates thtree ec2 instaces
+                      instance_type = "t3.micro"
+                    }
+
+(2) Use "for_each" when you want multiple resources with different names/values.
+        Note: for_each = create multiple resources from a map or set
+                                          
+                        
+
+                        
+                        
