@@ -1,0 +1,39 @@
+terraform init ====================
+              - it initializes a Terraform working directory.
+              What does it do?
+                  
+                  It mainly:
+                  
+                  Downloads required providers
+                  Initializes the backend
+                  Downloads modules
+                  Creates the .terraform directory
+                  Prepares Terraform to work with your configuration
+
+              When should you run init?
+                  
+                  Run it when:
+                  
+                  Starting a new Terraform project
+                  Adding/changing a provider
+                  Adding/changing a module
+                  Changing backend configuration
+
+terraform plan ==========================
+              -it  does not normally make the infrastructure changes.
+
+                  It is basically a preview.
+terraform apply ========================
+              - it actually creates infrasturcture in cloud.
+
+Terraform State File ====================
+              - it is heart of Terraform
+              The state helps Terraform understand:
+                   "What resources do I currently manage, and what are their current attributes"
+
+
+***********
+Desired State = what you wrote in Terraform.
+Current State = what exists in your infrastructure.
+Terraform's job = make current state match desired state.
+***********
