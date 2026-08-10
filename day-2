@@ -150,7 +150,103 @@ ex- want to create 3 ec2 instaces at at time
 
 (2) Use "for_each" when you want multiple resources with different names/values.
         Note: for_each = create multiple resources from a map or set
-                                          
+        Using Key-Value example:::
+
+              
+                          # Create 3 S3 Buckets
+                          resource "aws_s3_bucket" "mys3bucket" {
+                          
+                            # for_each Meta-Argument
+                            for_each = {
+                              dev  = "my-dapp-bucket-LWM"
+                              qa   = "my-qapp-bucket-LWM"
+                              uat  = "my-uapp-bucket-LWM"
+                            }
+                          
+                            bucket = "${each.key}-${each.value}"          # dev-my-dapp-bucket-LWM
+                            acl    = "private"
+                          
+                            tags = {
+                              Environment = "MY-${each.key}-LWM"          # MY-dev-LWM
+                              bucketname  = "${each.key}-${each.value}"   # dev-my-dapp-bucket-LWM
+                              eachvalue   = each.value                    # my-dapp-bucket-LWM
+                            }
+                          }
+
+      Using Map example:::
+
+                          # Create 4 IAM Users
+                          resource "aws_iam_user" "myuser" {
+                            for_each = toset(["TJack", "TJames", "TMadhu", "TDave"])
+                            name     = each.key
+                          }
+
+
+(3)Manage resource lifecycle
+                           3a. ### `ignore_changes` — Terraform
+
+                                    **Definition:**
+                                    `ignore_changes` tells Terraform to **ignore changes** made to specific resource attributes after creation.
+                                    
+                                    ### Simple Example
+                                    
+                                    ```
+                                    resource "aws_instance" "example" {
+                                      ami           = "ami-123456"
+                                      instance_type = "t2.micro"
+                                    
+                                      lifecycle {
+                                        ignore_changes = [tags]
+                                      }
+                                    }
+                                    ```
+                                    
+                                    If someone changes the **tags** manually in AWS, Terraform will **not try to change them back**.
+                                    
+                                    **Easy to remember:**
+                                    👉 `ignore_changes` = **Ignore changes to selected attributes**.
+
+                              3b.Use **`prevent_destroy`** 
+                                    when you have an important resource that you **never want Terraform to delete accidentally**.
+                                    
+                                    **Example:** Production database 🗄️
+                                    
+                                    ```
+                                    lifecycle {
+                                      prevent_destroy = true
+                                    }
+                                    ```
+                                    
+                                    👉 **Use it for:** Production DB, important storage, critical resources.
+                                    👉 **Remember:** **“This resource is important. Don’t delete it.”**
+
+
+                             3c.### 3. Create Before Destroy
+                                    Note--------- by default terraform first destroy resources then creates new resources to modify this behavviour we use this . 
+                                    **Definition:** Create the **new resource first**, then delete the old resource.
+                                    
+                                    ```
+                                    lifecycle {
+                                      create_before_destroy = true
+                                    }
+                                    ```
+                                    
+                                    **When to use:** When you **don't want downtime** while replacing a resource.
+                                    
+                                    👉 **Remember:** **“Create new first → Delete old later.”**
+
+=============================================================================================================================================
+4. Depends_on
+
+              **`depends_on`** → When we want to **create resources in a specific order**, we use `depends_on`.
+              
+              👉 **Remember:** `depends_on` = **Create this first, then that.**
+              example: first create Users, then VPC, next s3, next ec2 etc...
+
+
+
+
+                                                                    
                         
 
                         
