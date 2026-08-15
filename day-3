@@ -1,0 +1,120 @@
+Varibles- 
+            A variable is a way to store and reuse values in Terraform configuration instead of hardcoding them.
+            Example:
+
+                      variable "region" {
+                        default = "ap-south-1"
+                      }
+                      
+                      Use it as:
+                      
+                      region = var.region
+
+            Varible types - string, number, Boolean, Set, Map 
+              syntax variable "name"{
+                         type= string(example)
+            }
+
+**Terraform `.tfvars`:** 
+            A `.tfvars` file is used to **store values for Terraform variables**.
+                    
+            Example:
+                    
+                    `terraform.tfvars`
+                    
+                    ```hcl
+                    region = "ap-south-1"
+                    instance_type = "t2.micro"
+                    ```
+                    
+                    Terraform then uses these values for variables defined in `variables.tf`.
+
+**In simple words:** `.tfvars` = **file where you provide variable values**.
+Note: we shouldnot store any sensitive information in .tfvars file like password, secrets etc..
+
+=========================================================
+Secrets
+
+Examples of secrets:
+
+                    Passwords
+                    API keys
+                    Access tokens
+                    Database credentials
+                    
+                    Terraform supports sensitive variables:
+                    
+                    variable "db_password" {
+                      type      = string
+                      sensitive = true
+                    }
+                    
+                    ⚠️ Important: sensitive = true hides the value from normal Terraform output, but it does not automatically make the value completely secure.
+                    
+                    Avoid putting secrets directly in your Terraform code or committing them to Git.
+============================================================
+**Terraform Outputs:** 
+                        Outputs are used to **display or return useful information** after Terraform creates resources.
+
+                    Example:
+                            
+                            ```hcl
+                            output "instance_ip" {
+                              value = aws_instance.server.public_ip
+                            }
+                            ```
+                            
+                            After `terraform apply`, Terraform shows the instance IP.
+                            
+                            **In simple words:** Outputs = **information Terraform gives you after deployment**.
+
+=============================================================
+**Terraform Locals:** 
+                        Locals are used to **store reusable values or expressions inside a Terraform configuration**.
+
+                      Example:
+
+                                  ```hcl
+                                  locals {
+                                    environment = "dev"
+                                    name        = "my-app-${local.environment}"
+                                  }
+                                  ```
+                                  
+                                  Use them as:
+                                  
+                                  ```hcl
+                                  name = local.name
+                                  ```
+                                  
+                                  **In simple words:** Locals = **temporary/reusable values used within Terraform code**.
+===============================================================
+**Terraform Data Sources:** 
+                            Data sources are used to **get information about existing resources** without creating them.
+
+                            Example:
+                            
+                            ```hcl
+                            data "aws_vpc" "example" {
+                              //getting existing vpc in aws which is not created by terraform
+                            }
+                            ```
+                            
+                            **In simple words:** Data Sources = **fetch existing information for use in Terraform**.
+==============================================================
+**Terraform Modules:** 
+                      Modules are **reusable groups of Terraform configuration** that help organize and reuse infrastructure code.
+
+                            Example:
+                            
+                            ```hcl
+                            module "vpc" {
+                              source = "./modules/vpc"
+                            }
+                            ```
+                            
+                            **In simple words:** Modules = **reusable Terraform code for creating infrastructure**.
+
+
+                      
+  
