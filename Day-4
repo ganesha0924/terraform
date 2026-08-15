@@ -1,0 +1,79 @@
+### Terraform Remote Backend
+
+                            A **Remote Backend** is a place where Terraform stores its **state file (`terraform.tfstate`) remotely** instead of keeping it only on your local computer.
+
+### Why use it?
+
+* **Team sharing:** Multiple people can use the same Terraform state.
+* **Centralized state:** State is stored in one shared location.
+* **Locking:** Helps prevent two people from modifying infrastructure at the same time.
+* **Backup & security:** Remote storage can provide better protection for the state file.
+
+### Example
+
+```hcl
+terraform {
+  backend "s3" {
+    bucket = "my-terraform-state"
+    key    = "project/terraform.tfstate"
+    region = "ap-south-1"
+  }
+}
+```
+
+Here, Terraform stores the state file in an **AWS S3 bucket** instead of your local directory.
+
+**In simple words:**
+👉 **Remote Backend = A shared remote location where Terraform stores and manages its state file.**
+==================================================================
+
+Terraform State Coommands
+
+| Command                              | Remember it as                                   |
+| ------------------------------------ | ------------------------------------------------ |
+| `terraform show`                     | **Show state details** what ver it is local or remote |
+| `terraform refresh`                  | **Update state** from real infrastructure        |
+| `terraform plan`                     | **Preview changes** before apply                 |
+| `terraform fmt`                      | **Format Terraform code**                        |
+| `terraform validate`                 | **Check Terraform code**                         |
+| `terraform state list`               | **List resources** in state                      |
+| `terraform state show <resource>`    | **Show one resource** from state                 |
+| `terraform force-unlock <LOCK_ID>`   | **Remove a stuck state lock**                    |
+| `terraform taint <resource>`         | **Mark resource for recreation** *(deprecated)*  |
+| `terraform untaint <resource>`       | **Remove taint/recreation mark** *(deprecated)*  |
+| `terraform apply -target=<resource>` | **Apply only a specific resource**               |
+| `terraform import <resource> <id>`   | **Bring existing resource into Terraform state** |
+
+===================================================================
+
+Terraform Workspace
+                        It is a way to manage multiple separate state files using the same Terraform configuration.
+                    example : dev, prod, qa
+| Command                                 | Simple Meaning                   |
+| --------------------------------------- | -------------------------------- |
+| `terraform workspace list`              | **List all workspaces**          |
+| `terraform workspace show`              | **Show current workspace**       |
+| `terraform workspace new <name>`        | **Create a new workspace**       |
+| `terraform workspace select <name>`     | **Switch to a workspace**        |
+| `terraform workspace delete <name>`     | **Delete a workspace**           |
+| `terraform workspace rename <new-name>` | **Rename the current workspace** |
+==========================================================================================================
+
+Provisioner: Executes scripts or commands on a local machine or remote resource.
+                                    Note : it works only at time of resource creation
+
+                                    three types :
+                                    | Provisioner       | Purpose                                                              | Example                    |
+                                    | ----------------- | -------------------------------------------------------------------- | -------------------------- |
+                                    | **`local-exec`**  | Runs a command on the **local machine** where Terraform is running   | `echo "Hello"`             |
+                                    | **`remote-exec`** | Runs commands on the **remote resource/server**                      | Install packages on an EC2 |
+                                    | **`file`**        | **Copies files/directories** from local machine to a remote resource | Upload a config file       |
+==========================================================================================================
+Provider: Connects Terraform with external APIs/services to create and manage resources.
+example: 
+                    provider "aws" {
+                          region = "ap-south-1"
+                        }
+==============================================================================================================
+
+
